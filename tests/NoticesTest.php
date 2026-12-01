@@ -55,8 +55,10 @@ final class NoticesTest extends TestCase {
 		try {
 			Notices::render( 'myplugin' );
 		} finally {
-			return (string) ob_get_clean();
+			$html = (string) ob_get_clean();
 		}
+
+		return $html;
 	}
 
 	/**
