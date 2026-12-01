@@ -67,9 +67,76 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 
 if ( ! function_exists( 'add_query_arg' ) ) {
 	function add_query_arg( $key, $value = '', $url = '' ) {
-		$url = (string) $url;
+		// Core's two forms: ( $key, $value, $url ) and ( $args, $url ).
+		if ( is_array( $key ) ) {
+			$url = (string) $value;
 
-		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . $key . '=' . rawurlencode( (string) $value );
+			foreach ( $key as $name => $arg ) {
+				$url = add_query_arg( $name, $arg, $url );
+			}
+
+			return $url;
+		}
+
+		$url  = (string) $url;
+		$frag = (string) strstr( $url, '#' );
+		$url  = '' !== $frag ? substr( $url, 0, -strlen( $frag ) ) : $url;
+
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . $key . '=' . rawurlencode( (string) $value ) . $frag;
+	}
+}
+
+/*
+ * The admin-post round trip: a nonce that is its action's name, a check
+ * that dies as core's does, and wp_die() as an exception a test can catch.
+ */
+if ( ! function_exists( 'wp_nonce_url' ) ) {
+	function wp_nonce_url( $url, $action = -1, $name = '_wpnonce' ) {
+		return add_query_arg( $name, wp_create_nonce( $action ), $url );
+	}
+}
+
+if ( ! class_exists( 'NoticesDied' ) ) {
+	final class NoticesDied extends RuntimeException {}
+}
+
+if ( ! function_exists( 'wp_die' ) ) {
+	function wp_die( $message = '', $title = '', $args = [] ) {
+		throw new NoticesDied( (string) $message, is_int( $title ) ? $title : 500 );
+	}
+}
+
+if ( ! function_exists( 'check_admin_referer' ) ) {
+	function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
+		if ( ( $_REQUEST[ $query_arg ] ?? '' ) !== wp_create_nonce( $action ) ) {
+			wp_die( 'The link you followed has expired.', 403 );
+		}
+
+		return 1;
+	}
+}
+
+if ( ! function_exists( 'wp_get_referer' ) ) {
+	function wp_get_referer() {
+		return $GLOBALS['notices_referer'] ?? false;
+	}
+}
+
+if ( ! function_exists( 'absint' ) ) {
+	function absint( $maybeint ) {
+		return abs( (int) $maybeint );
+	}
+}
+
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	function sanitize_text_field( $str ) {
+		return trim( strip_tags( (string) $str ) );
+	}
+}
+
+if ( ! function_exists( 'esc_html' ) ) {
+	function esc_html( $text ) {
+		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 	}
 }
 
@@ -259,8 +326,11 @@ function notices_reset_globals(): void {
 	$GLOBALS['notices_routes']     = [];
 	$GLOBALS['notices_scripts']    = [];
 
-	$_GET  = [];
-	$_POST = [];
+	$GLOBALS['notices_referer']    = false;
+
+	$_GET     = [];
+	$_POST    = [];
+	$_REQUEST = [];
 
 	foreach ( [ 'notices', 'hooked' ] as $property ) {
 		( new ReflectionProperty( 'SugarCommerce\Notices\Notices', $property ) )->setValue( null, [] );

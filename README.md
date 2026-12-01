@@ -25,6 +25,8 @@ and flashing a message across a redirect are what this adds.
 * Show a notice only while a condition holds -- no API key set, say
 * Bring a dismissed notice back, when whatever it warned about returns
 * Keep notices out of screens they have nothing to do with
+* Declare a link that does one thing -- unlock, sign out, block -- checks its
+  nonce and who is asking, and comes back saying what happened
 
 ## Installation
 
@@ -118,6 +120,54 @@ page that only flashes "Settings imported." -- calls
 redirect prints what is waiting. sugarcommerce/settings' import, export and
 reset messages work this way.
 
+## A link that does one thing, then comes back
+
+Unlock this address, sign that device out, block this account: a button on a
+screen that is a form already, or in a list's row links, where a second form
+is not allowed. So it is a link to admin-post.php, and every one is the same
+steps -- read the arguments, check the nonce, check who is asking, do it, go
+back and say how it went. `Action` is those steps, declared:
+
+```php
+use SugarCommerce\Notices\Action;
+
+$block = Action::register( 'myplugin_block', [
+	'context' => 'myplugin',                                   // whose notices
+	'args'    => [ 'user_id' => 'absint', 'change' => 'sanitize_key' ],
+	'allowed' => fn( array $args ): bool => current_user_can( 'edit_user', $args['user_id'] ),
+	'refused' => __( 'You may not change that account.', 'my-plugin' ),
+	'handler' => fn( array $args ) => myplugin_change( $args['user_id'], $args['change'] ),
+	'notice'  => fn( $result, array $args ): string => is_wp_error( $result ) ? 'failed' : 'changed',
+	'back'    => fn( array $args ): string => get_edit_user_link( $args['user_id'] ),
+	'referer' => true,                                         // back where it was clicked, when it can
+] );
+
+printf( '<a href="%s">%s</a>', esc_url( $block->url( [ 'user_id' => 5, 'change' => 'block' ] ) ), esc_html__( 'Block', 'my-plugin' ) );
+```
+
+| Key | | |
+|---|---|---|
+| `context` | (required) | the context its notices were registered under |
+| `args` | `[]` | the query arguments after `action`, by name, each with what cleans it (a callable handed the unslashed string; null for `sanitize_text_field()`) |
+| `allowed` | refuses | `fn( $args ): bool`; false stops with a 403 |
+| `refused` | `''` | what the 403 says, plain text |
+| `handler` | | `fn( $args )`: does it, and returns whatever it returns |
+| `notice` | | the notice's key, or `fn( $result, $args ): string` to pick one from the result; a string is always a key |
+| `back` | the dashboard | `fn( $args ): string`, where to come back to |
+| `referer` | `false` | come back to the screen the link was clicked on, and to `back` only when there is none |
+
+The nonce is named for the action and every argument's value, in the order
+the arguments are declared -- `myplugin_block_5_block` -- so a link is good
+for that record and that change only, however its query is edited. It is
+checked before `allowed` is asked, and `allowed` before anything is done.
+An empty argument is left out of the link (and read as `''`), and still
+names the nonce.
+
+`new Action( $name, $config )` declares one without hooking it, for a class
+that builds its links before `admin_post_*` is hooked; `->hook()` hooks it.
+`run()` is everything but the redirect -- it returns where it would go -- for
+a test.
+
 ## Two plugins on one site
 
 Everything is named from the context: the trigger argument
@@ -138,11 +188,16 @@ have a `settings_saved` never show each other's.
   that was declared for it.
 * Another user's flash: a flashed message is kept per user, a minute at most
   and ten at once.
+* A link edited to do something else: an `Action`'s nonce names the record
+  and the change, and is checked before who is asking, which is checked
+  before anything is done.
 
 ## Layout
 
 * `src/Notices.php`: registering notices and the entry points, with its jobs
   in `src/Traits/Notices/` (flashing, dismissing, which apply and printing).
+* `src/Action.php`: an admin-post link that does one thing and comes back
+  with a notice.
 
 ## Requirements
 
