@@ -76,6 +76,7 @@ final class Action {
 	 *
 	 * @param string               $name   The admin-post action.
 	 * @param array<string, mixed> $config Its configuration.
+	 * @since 1.0.0
 	 */
 	public function __construct( private readonly string $name, array $config ) {
 		$this->config = array_merge(
@@ -100,6 +101,7 @@ final class Action {
 	 * @param array<string, mixed> $config Its configuration; see the constructor.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function register( string $name, array $config ): self {
 		return ( new self( $name, $config ) )->hook();
@@ -109,6 +111,7 @@ final class Action {
 	 * Answer `admin_post_{name}`.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function hook(): self {
 		add_action( 'admin_post_' . $this->name, [ $this, 'handle' ] );
@@ -120,6 +123,7 @@ final class Action {
 	 * The admin-post action.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function name(): string {
 		return $this->name;
@@ -132,6 +136,7 @@ final class Action {
 	 * @param array<string, mixed> $args The arguments, by name.
 	 *
 	 * @return string As wp_nonce_url() gives it; esc_url() to print.
+	 * @since 1.0.0
 	 */
 	public function url( array $args ): string {
 		$query = [ 'action' => $this->name ];
@@ -154,6 +159,7 @@ final class Action {
 	 * @param array<string, mixed> $args The arguments, by name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function nonce( array $args ): string {
 		$parts = [ $this->name ];
@@ -170,6 +176,7 @@ final class Action {
 	 * not a single value, is cleaned from ''.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function read(): array {
 		$args = [];
@@ -190,6 +197,7 @@ final class Action {
 	 * redirect.
 	 *
 	 * @return string Where to go, with the notice.
+	 * @since 1.0.0
 	 */
 	public function run(): string {
 		$args = $this->read();
@@ -211,6 +219,7 @@ final class Action {
 	 * The admin-post handler.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle(): void {
 		wp_safe_redirect( $this->run() );
@@ -223,6 +232,7 @@ final class Action {
 	 * @param array<string, mixed> $args The arguments.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function back( array $args ): string {
 		$referer = $this->config['referer'] ? wp_get_referer() : false;

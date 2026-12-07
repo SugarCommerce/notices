@@ -43,6 +43,8 @@ use SugarCommerce\Notices\Traits\Notices\Rendering;
  * `licence_expired` once inferred "success" because it did not end in
  * `_error`, which is the sort of magic that is right often enough to be
  * trusted and wrong exactly when it matters.
+ *
+ * @since 1.0.0
  */
 final class Notices {
 
@@ -112,6 +114,7 @@ final class Notices {
 	 * @param array<string, array<string, mixed>> $notices Notices, by key.
 	 *
 	 * @return int How many registered.
+	 * @since 1.0.0
 	 */
 	public static function register( string $context, array $notices ): int {
 		$registered = 0;
@@ -144,6 +147,7 @@ final class Notices {
 	 * @param array<string, mixed> $config  Its configuration.
 	 *
 	 * @return bool False when the context, key or message is empty.
+	 * @since 1.0.0
 	 */
 	public static function add( string $context, string $key, array $config ): bool {
 		$context = sanitize_key( $context );
@@ -192,6 +196,7 @@ final class Notices {
 	 * @param string $url     Where to go. The current screen by default.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function url( string $context, string $key, string $url = '' ): string {
 		return add_query_arg( self::trigger( $context ), sanitize_key( $key ), $url );
@@ -206,6 +211,7 @@ final class Notices {
 	 * @param string $context The context.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function trigger( string $context ): string {
 		return sanitize_key( $context ) . '_notice';
@@ -217,6 +223,7 @@ final class Notices {
 	 * @param string $context The context.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function all( string $context ): array {
 		return self::$notices[ $context ] ?? [];
@@ -228,6 +235,7 @@ final class Notices {
 	 * @param string $context The context.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function hook( string $context ): void {
 		if ( isset( self::$hooked[ $context ] ) ) {

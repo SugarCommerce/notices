@@ -16,6 +16,8 @@ namespace SugarCommerce\Notices\Traits\Notices;
  * One-time notices for the user who caused them, shown on their next screen.
  *
  * Part of Notices: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Flash {
 
@@ -36,6 +38,7 @@ trait Flash {
 	 * @param string $type    success (the default), warning, error or info.
 	 *
 	 * @return bool False when there is no message or nobody is signed in.
+	 * @since 1.0.0
 	 */
 	public static function flash( string $context, string $message, string $type = 'success' ): bool {
 		$context = sanitize_key( $context );
@@ -71,6 +74,7 @@ trait Flash {
 	 * @param string $context The context.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function listen( string $context ): void {
 		$context = sanitize_key( $context );
@@ -87,6 +91,7 @@ trait Flash {
 	 * @param int    $user_id The user.
 	 *
 	 * @return array<int, array{message: string, type: string}>
+	 * @since 1.0.0
 	 */
 	private static function flashed( string $context, int $user_id ): array {
 		$waiting = get_transient( self::flash_key( $context, $user_id ) );
@@ -103,6 +108,7 @@ trait Flash {
 	 * @param int    $user_id The user.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function flash_key( string $context, int $user_id ): string {
 		return sprintf( '%s_notice_flash_%d', $context, $user_id );

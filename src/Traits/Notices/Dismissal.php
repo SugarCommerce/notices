@@ -21,6 +21,8 @@ use WP_REST_Response;
  * Dismissing a notice for good, per user, and the script that sends it.
  *
  * Part of Notices: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Dismissal {
 
@@ -32,6 +34,7 @@ trait Dismissal {
 	 * once where the plugin loads, or the X hides a notice that comes back.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot(): void {
 		if ( self::$routed ) {
@@ -52,6 +55,7 @@ trait Dismissal {
 	 * answer their own.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register_routes(): void {
 		$text = [
@@ -90,6 +94,7 @@ trait Dismissal {
 	 * @param WP_REST_Request $request The request: `context`, `key` and `token`.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function rest_dismiss( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$context = sanitize_key( (string) $request->get_param( 'context' ) );
@@ -113,6 +118,7 @@ trait Dismissal {
 	 * @param int    $user_id Who it was drawn for.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function token( string $context, string $key, int $user_id ): string {
 		return wp_hash( 'dismiss_notice|' . $context . '|' . $key . '|' . $user_id, 'nonce' );
@@ -125,6 +131,7 @@ trait Dismissal {
 	 * @param string $key     The notice's key.
 	 *
 	 * @return bool False for a notice nobody registered, or nobody signed in.
+	 * @since 1.0.0
 	 */
 	public static function dismiss( string $context, string $key ): bool {
 		$context = sanitize_key( $context );
@@ -153,6 +160,7 @@ trait Dismissal {
 	 * @param string $key     The notice's key.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function dismissed( string $context, string $key ): bool {
 		$user_id = get_current_user_id();
@@ -174,6 +182,7 @@ trait Dismissal {
 	 * @param int|null $user_id Whose. The current user by default.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function undismiss( string $context, string $key, ?int $user_id = null ): bool {
 		$user_id = $user_id ?? get_current_user_id();
@@ -188,6 +197,7 @@ trait Dismissal {
 	 * @param string $key     The notice's key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function meta_key( string $context, string $key ): string {
 		return sprintf( '_dismissed_notice_%s_%s', $context, $key );
@@ -203,6 +213,7 @@ trait Dismissal {
 	 * @param string $context The context.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function script( string $context ): void {
 		$script = sprintf(

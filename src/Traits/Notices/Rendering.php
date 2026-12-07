@@ -16,6 +16,8 @@ namespace SugarCommerce\Notices\Traits\Notices;
  * Which notices apply on this screen, and printing them.
  *
  * Part of Notices: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
@@ -27,6 +29,7 @@ trait Rendering {
 	 * @param array<string, mixed> $config  Its configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function applies( string $context, string $key, array $config ): bool {
 		if ( ! current_user_can( (string) $config['capability'] ) ) {
@@ -62,6 +65,7 @@ trait Rendering {
 	 * @param string $context The context.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function render( string $context ): void {
 		$user_id = get_current_user_id();
@@ -115,6 +119,7 @@ trait Rendering {
 	 * @param mixed $type As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function type( mixed $type ): string {
 		return in_array( $type, self::TYPES, true ) ? $type : 'info';
@@ -132,6 +137,7 @@ trait Rendering {
 	 *                            dismissal that is remembered.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function print( string $context, string $key, string $type, bool $dismissible, string $message, string $token = '' ): void {
 		$attributes = array( 'data-notice-context' => $context );
@@ -165,6 +171,7 @@ trait Rendering {
 	 * @param string $key     The notice's key.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function triggered( string $context, string $key ): bool {
 		$trigger = self::trigger( $context );
@@ -179,6 +186,7 @@ trait Rendering {
 	 * @param array<int, string> $screens Screen ids.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function on_screen( array $screens ): bool {
 		if ( ! function_exists( 'get_current_screen' ) ) {

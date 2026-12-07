@@ -26,6 +26,8 @@ use SugarCommerce\Plugin\Build;
  * namespace. In a prefixed build `__NAMESPACE__` begins with the consumer's
  * prefix ("MyPlugin\SugarCommerce\Notices\Utils"), unique per plugin
  * by construction, so every key comes out distinct with no configuration.
+ *
+ * @since 1.0.0
  */
 final class Runtime {
 
@@ -50,6 +52,7 @@ final class Runtime {
 	 * "{prefix}-sugarcommerce-notices" for a prefixed build.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix(): string {
 		return self::prefix_for( __NAMESPACE__ );
@@ -77,6 +80,7 @@ final class Runtime {
 	 * @param string $under The namespace this class is compiled under, prefixed or not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix_for( string $under ): string {
 		$build = Build::name( $under, self::OWN_SEGMENTS );
@@ -92,6 +96,7 @@ final class Runtime {
 	 * and neither dismisses the other's notices.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function rest_namespace(): string {
 		return self::prefix() . '/v1';
