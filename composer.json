@@ -3,7 +3,7 @@
   "description": "WordPress admin notices that show when they apply and stay dismissed.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/notices",
+  "homepage": "https://github.com/SugarCommerce/notices",
   "authors": [
     {
       "name": "David Sherlock",
@@ -66,7 +66,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/notices/issues",
-    "source": "https://github.com/sugarcommerce/notices"
+    "issues": "https://github.com/SugarCommerce/notices/issues",
+    "source": "https://github.com/SugarCommerce/notices"
   }
 }
