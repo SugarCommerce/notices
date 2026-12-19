@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/notices",
-  "description": "Admin notices declared once: shown after a redirect, kept dismissed for each user who closes them, and only while they apply.",
+  "description": "WordPress admin notices that show when they apply and stay dismissed.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/notices",
