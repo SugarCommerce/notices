@@ -266,6 +266,30 @@ final class NoticesTest extends TestCase {
 	}
 
 	/**
+	 * A notice with an X keeps the room core leaves for it, on its own
+	 * element: WooCommerce's screens set every notice's padding to
+	 * 8px 12px, and the X then sat over the end of the message.
+	 */
+	public function test_a_dismissible_notice_keeps_room_for_its_x(): void {
+		$this->add( [ 'persistent' => true ] );
+		$this->add( [ 'persistent' => true, 'dismissible' => false ], 'other' );
+
+		$html = $this->render();
+
+		$this->assertSame( 1, substr_count( $html, 'style="padding-inline-end: 48px"' ), 'Only the notice with an X.' );
+		$this->assertMatchesRegularExpression( '/is-dismissible"[^>]*style="padding-inline-end: 48px"/', $html );
+	}
+
+	/**
+	 * A flashed message has an X too.
+	 */
+	public function test_a_flashed_message_keeps_room_for_its_x(): void {
+		Notices::flash( 'myplugin', 'Saved.' );
+
+		$this->assertStringContainsString( 'style="padding-inline-end: 48px"', $this->render() );
+	}
+
+	/**
 	 * The script is printed only when something can be dismissed.
 	 *
 	 * A script on every admin page for a notice that is not there is a

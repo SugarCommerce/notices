@@ -150,6 +150,14 @@ trait Rendering {
 			$attributes['data-notice-token'] = $token;
 		}
 
+		// Core's room for the X, on the notice itself: a screen's own CSS
+		// can take it away (WooCommerce's set every notice's padding to
+		// 8px 12px), and the X then sits over the end of the message. The
+		// logical side is the left on a right-to-left screen, as core's is.
+		if ( $dismissible ) {
+			$attributes['style'] = 'padding-inline-end: 48px';
+		}
+
 		// Core's markup, escaping and wp_kses_post(), and its
 		// wp_admin_notice_args / _markup filters. What it lacks -- a
 		// dismissal remembered, a message flashed across a redirect -- is
